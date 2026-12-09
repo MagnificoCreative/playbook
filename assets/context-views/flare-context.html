@@ -4,9 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context view: flare monitoring</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;500&family=Syne:wght@400;500;600&family=Inter:wght@300;400;500&family=Poppins:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../fonts.css">
 <style>
 /* The playbook's tokens, copied here so the app's class names can't collide with playbook.css */
 :root { --pink: #ff0074; --bg-canvas: #f6f6f6; --text-primary: #07171b; --text-body: #3c4a4e; --hairline: rgba(7, 23, 27, .1); --f-label: "IBM Plex Sans", "Inter", ui-sans-serif, system-ui, sans-serif; --f-display: "Syne", "Inter", ui-sans-serif, system-ui, sans-serif; }
@@ -133,9 +131,9 @@ button { cursor: pointer; }
     <div class="stage" id="stage" aria-hidden="true">
 
       <!-- The three platforms -->
-      <div class="col" style="left:157px"><img src="flare/p1.jpg" alt=""></div>
-      <div class="col" style="left:681px;width:523px"><img src="flare/p2.jpg" alt="" style="left:-1px"></div>
-      <div class="col" style="left:1205px;width:523px"><img src="flare/p3.jpg" alt="" style="left:-1px"></div>
+      <div class="col" style="left:157px"><img src="flare/p1.webp" alt=""></div>
+      <div class="col" style="left:681px;width:523px"><img src="flare/p2.webp" alt="" style="left:-1px"></div>
+      <div class="col" style="left:1205px;width:523px"><img src="flare/p3.webp" alt="" style="left:-1px"></div>
       <div class="a" id="warm"></div>
       <div class="a" id="fire"><div id="smoke"></div><i id="fGlow"></i><div id="tongues"></div></div>
       <div class="a" id="sea"></div>
@@ -400,19 +398,21 @@ button { cursor: pointer; }
   const chips = q($('ctl'), 'button[data-t]');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let t = reduce ? 7.6 : 0, playing = !reduce, onScreen = true, last0 = 0;
-  const label = () => { el.play.textContent = playing ? 'Pause' : 'Play'; el.play.setAttribute('aria-pressed', playing); };
+  let raf = 0; // the clock runs only while playing and on screen
+  const wake = () => { if (!raf && playing && onScreen) { last0 = performance.now(); raf = requestAnimationFrame(tick); } };
+  const label = () => { el.play.textContent = playing ? 'Pause' : 'Play'; el.play.setAttribute('aria-pressed', playing); wake(); };
   function tick(now) {
     const dt = Math.min(.05, (now - last0) / 1000 || 0); last0 = now;
     if (playing && onScreen) { t = (t + dt) % DUR; draw(t); }
-    requestAnimationFrame(tick);
+    raf = playing && onScreen ? requestAnimationFrame(tick) : 0;
   }
   el.play.addEventListener('click', () => { playing = !playing; label(); });
   chips.forEach((c) => c.addEventListener('click', () => { t = +c.dataset.t; playing = false; label(); draw(t); }));
   const fit = () => { el.stage.style.transform = `scale(${el.vp.clientWidth / 1728})`; };
   new ResizeObserver(fit).observe(el.vp); fit();
-  new IntersectionObserver((e) => { onScreen = e[0].isIntersecting; }).observe(el.vp);
+  new IntersectionObserver((e) => { onScreen = e[0].isIntersecting; wake(); }).observe(el.vp);
   window.__flare = { draw, seek: (x) => { t = x; playing = false; label(); draw(x); } };
-  label(); draw(t); requestAnimationFrame(tick);
+  label(); draw(t);
   // Embed mode: start still on a poster frame (?t=) and take play / pause / seek messages from the host page
   if (/[?&]embed/.test(location.search)) {
     document.documentElement.classList.add('embed');

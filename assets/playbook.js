@@ -22,19 +22,27 @@
     return pinTop() + Math.max(0, Math.ceil(window.innerHeight - (pinTop() + sec.offsetHeight + below)));
   };
 
-  /* A requestAnimationFrame clock that only runs while the element is on screen. */
+  /* A requestAnimationFrame clock that only runs while the element is on screen: off screen no frame is requested at all. */
   const loop = (target, draw, start = 0, still = start) => {
-    let clock = reduce ? still : start, visible = false, last = performance.now();
+    let clock = reduce ? still : start, raf = 0, last = 0;
     draw(clock);
     if (reduce) return;
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { rootMargin: "80px" }).observe(target);
     const tick = (now) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      if (visible) { clock += dt; draw(clock); }
-      requestAnimationFrame(tick);
+      clock += Math.min(0.05, (now - last) / 1000); last = now;
+      draw(clock);
+      raf = requestAnimationFrame(tick);
     };
-    requestAnimationFrame(tick);
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+      else if (!e.isIntersecting && raf) { cancelAnimationFrame(raf); raf = 0; }
+    }, { rootMargin: "80px" }).observe(target);
   };
+
+  /* ───── Closing panel: its background drifts only while it's on screen ───── */
+  $$(".cta-bg").forEach((bg) => {
+    bg.classList.add("is-off");
+    new IntersectionObserver(([e]) => bg.classList.toggle("is-off", !e.isIntersecting)).observe(bg);
+  });
 
   /* ───── Hero scene ───── */
   const heroSvg = $(".hero-art svg[data-hero]");
@@ -160,10 +168,18 @@
   /* ───── Logo: full at the top, reduced mark once the header panel has scrolled away ───── */
   const bar = $(".bar");
   const heroSec = $("#top");
-  const updateLogo = () => bar.classList.toggle("is-compact", heroSec.getBoundingClientRect().bottom <= barH() + 1);
-  window.addEventListener("scroll", updateLogo, { passive: true });
-  window.addEventListener("resize", updateLogo);
-  updateLogo();
+  // Watched with an IntersectionObserver (the hero leaves a band that starts under the bar), not measured on every scroll event
+  let logoIO = null, logoBar = -1;
+  const watchLogo = () => {
+    const h = Math.round(barH());
+    if (h === logoBar) return;
+    logoBar = h;
+    if (logoIO) logoIO.disconnect();
+    logoIO = new IntersectionObserver(([e]) => bar.classList.toggle("is-compact", !e.isIntersecting), { rootMargin: `-${h + 1}px 0px 0px 0px` });
+    logoIO.observe(heroSec);
+  };
+  window.addEventListener("resize", watchLogo);
+  watchLogo();
 
   /* ───── How to apply: build the meter from the cards ───── */
   const section = $("#how-to-apply");

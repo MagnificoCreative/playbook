@@ -4,9 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Context view: underwater pipelines and wells</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;500&family=Syne:wght@400;500;600&family=Inter:wght@300;400;500&family=Poppins:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../fonts.css">
 <style>
 /* The playbook's tokens, copied here so the app's class names can't collide with playbook.css */
 :root { --pink: #ff0074; --bg-canvas: #f6f6f6; --text-primary: #07171b; --text-body: #3c4a4e; --hairline: rgba(7, 23, 27, .1); --f-label: "IBM Plex Sans", "Inter", ui-sans-serif, system-ui, sans-serif; --f-display: "Syne", "Inter", ui-sans-serif, system-ui, sans-serif; }
@@ -184,10 +182,10 @@ button { cursor: pointer; }
             </mask>
             <filter id="soft" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="5"/></filter>
           </defs>
-          <image id="imgAll" href="subsea/flowlines.png" x="0" y="163" width="1711" height="954" mask="url(#mDraw)"/>
+          <image id="imgAll" href="subsea/flowlines.webp" x="0" y="163" width="1711" height="954" mask="url(#mDraw)"/>
           <g id="imgOne" opacity="0">
-            <image href="subsea/flowline-1.png" x="0" y="164" width="1708" height="953" mask="url(#mBase)"/>
-            <image href="subsea/flowline-1.png" x="0" y="164" width="1708" height="953" mask="url(#mSens)"/>
+            <image href="subsea/flowline-1.webp" x="0" y="164" width="1708" height="953" mask="url(#mBase)"/>
+            <image href="subsea/flowline-1.webp" x="0" y="164" width="1708" height="953" mask="url(#mSens)"/>
             <path id="flowPath" d="M386 582L1086 428C1128 419 1146 392 1147 338" fill="none" stroke="none"/>
             <circle id="flowGlow" r="9" fill="#ff7fb0" filter="url(#soft)" opacity="0"/>
             <circle id="flowDot" r="3" fill="#fff" opacity="0"/>
@@ -200,8 +198,8 @@ button { cursor: pointer; }
       <!-- Scene 4 + 5: seabed -->
       <div class="layer" id="bed">
         <div id="bedWrap">
-          <img src="subsea/seabed.jpg" alt="">
-          <img id="lit" src="subsea/seabed-lit.jpg" alt="">
+          <img src="subsea/seabed.webp" alt="">
+          <img id="lit" src="subsea/seabed-lit.webp" alt="">
         </div>
         <div id="bedGrad"></div>
         <div id="bedMarks"></div>
@@ -238,7 +236,7 @@ button { cursor: pointer; }
 
       <!-- Scene 1: topside (also covers everything for the loop's last half second) -->
       <div class="layer" id="top">
-        <div id="topImg"><img src="subsea/topside.jpg" alt=""></div>
+        <div id="topImg"><img src="subsea/topside.webp" alt=""></div>
         <div id="topDepth"></div>
         <div class="layer" id="topUi">
           <div class="a ttl">Platform 1</div>
@@ -540,19 +538,21 @@ button { cursor: pointer; }
   const chips = q($('ctl'), 'button[data-t]');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let t = reduce ? 9.35 : 0, playing = !reduce, onScreen = true, last = 0;
-  const label = () => { el.play.textContent = playing ? 'Pause' : 'Play'; el.play.setAttribute('aria-pressed', playing); };
+  let raf = 0; // the clock runs only while playing and on screen
+  const wake = () => { if (!raf && playing && onScreen) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  const label = () => { el.play.textContent = playing ? 'Pause' : 'Play'; el.play.setAttribute('aria-pressed', playing); wake(); };
   function tick(now) {
     const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
     if (playing && onScreen) { t = (t + dt) % DUR; draw(t); }
-    requestAnimationFrame(tick);
+    raf = playing && onScreen ? requestAnimationFrame(tick) : 0;
   }
   el.play.addEventListener('click', () => { playing = !playing; label(); });
   chips.forEach((c) => c.addEventListener('click', () => { t = +c.dataset.t; playing = false; label(); draw(t); }));
   const fit = () => { el.stage.style.transform = `scale(${el.vp.clientWidth / 1728})`; };
   new ResizeObserver(fit).observe(el.vp); fit();
-  new IntersectionObserver((e) => { onScreen = e[0].isIntersecting; }).observe(el.vp);
+  new IntersectionObserver((e) => { onScreen = e[0].isIntersecting; wake(); }).observe(el.vp);
   window.__subsea = { draw, seek: (x) => { t = x; playing = false; label(); draw(x); } };
-  label(); draw(t); requestAnimationFrame(tick);
+  label(); draw(t);
   // Embed mode: start still on a poster frame (?t=) and take play / pause / seek messages from the host page
   if (/[?&]embed/.test(location.search)) {
     document.documentElement.classList.add('embed');

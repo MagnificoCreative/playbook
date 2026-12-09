@@ -216,9 +216,9 @@ def page(i, title, subnav, body, script_key: nil)
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>#{title}</title>
     <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;500&family=Syne:wght@400;500;600&family=Inter:ital,wght@0,300;0,400;0,500;1,300&display=swap">
+    <link rel="preload" href="../assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../assets/fonts/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../assets/fonts.css">
     <link rel="stylesheet" href="../assets/playbook.css">
     <script>try{if(matchMedia("(min-width: 1101px)").matches&&localStorage.getItem("playbook-rail")==="collapsed")document.documentElement.classList.add("rail-collapsed")}catch(e){}</script>
 
@@ -236,9 +236,9 @@ def page(i, title, subnav, body, script_key: nil)
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+    <script src="../assets/vendor/gsap-3.15.1.min.js"></script>
+    <script src="../assets/vendor/ScrollTrigger-3.15.1.min.js"></script>
+    <script src="../assets/vendor/lenis-1.3.30.min.js"></script>
     <script src="../assets/motion/hero-scenes.js"></script>
     #{cvs_js}#{howto_js}#{chapter_js}<script src="../assets/playbook.js"></script>
     </html>
