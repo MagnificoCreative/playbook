@@ -17,7 +17,7 @@
       body: "A map view for severe-weather planning. When a storm enters the Gulf, the team sees its forecast track against every platform, and how ready each one is." },
     { file: "cost-context.html", label: "Price per barrel for market context", short: "Price per barrel", poster: 7.8, focus: [78, 402], span: 150,
       body: "Market context for cost decisions: what each platform’s barrels cost, set against budget and the day’s WTI and Brent prices." },
-    { file: "flare-context.html", label: "Flaring by platform, how much and for how long", short: "Flaring", poster: 3.8, img: "flare/hero.jpg", nw: 3200, nh: 1800, focus: [1135, 430], span: 240, open: [1560, 760],
+    { file: "flare-context.html", label: "Flaring by platform, how much and for how long", short: "Flaring", poster: 3.8, img: "flare/hero.webp", nw: 3200, nh: 1800, focus: [1135, 430], span: 240, open: [1560, 760],
       body: "How much each platform flares, and for how long. The moment one starts, its duration, volume and monthly quota are one click away." },
     { file: "compressor-context.html", label: "A 3D model of a booster gas compressor, with metrics on the equipment", short: "Booster compressor", poster: 4.3, focus: [640, 470], span: 330,
       body: "A 3D model of the booster gas compressor skid, with live readings on each numbered section and the performance monitor behind them." },
@@ -38,7 +38,7 @@
 
   const expandIcon = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 1.5h4v4M12.5 1.5L8 6M5.5 12.5h-4v-4M1.5 12.5L6 8"/></svg>';
   const items = VIEWS.map((v, i) => {
-    const hero = v.img ? h(`<div><img src="${base}${v.img}" alt=""></div>`) : frame(v, v.poster).el;
+    const hero = v.img ? h(`<div><img src="${base}${v.img}" alt="" loading="lazy" decoding="async"></div>`) : frame(v, v.poster).el;
     hero.classList.add("cvs-hero");
     const b = h(`<button class="cvs-strip" type="button" aria-expanded="false" aria-label="${v.label}"><i class="cvs-tint"></i><i class="cvs-shade"></i><span class="cvs-name" aria-hidden="true">${v.short}</span><span class="cvs-vert" aria-hidden="true">${v.short}</span><span class="cvs-full" role="button" aria-label="Expand to full view">${expandIcon}</span><span class="cvs-close" role="button" aria-label="Back to all five">✕</span></button>`);
     b.prepend(hero); row.append(b);
