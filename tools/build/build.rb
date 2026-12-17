@@ -241,6 +241,8 @@ def page(i, title, subnav, body, script_key: nil)
     <script src="../assets/vendor/lenis-1.3.30.min.js"></script>
     <script src="../assets/motion/hero-scenes.js"></script>
     #{cvs_js}#{howto_js}#{chapter_js}<script src="../assets/playbook.js"></script>
+    <!-- HubSpot tracking code: links playbook visits to the HubSpot contact who signed up, for the marketing dashboard. -->
+    <script id="hs-script-loader" async defer src="https://js.hs-scripts.com/52269566.js"></script>
     </html>
   HTML
   Dir.mkdir(File.join(ROOT, p[:slug])) unless Dir.exist?(File.join(ROOT, p[:slug]))

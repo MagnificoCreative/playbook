@@ -24,8 +24,8 @@ Every chapter shares one stylesheet (`assets/playbook.css`) and one runtime (`as
 Open `landing/index.html` (the landing page) or any chapter folder in a browser, or serve the
 repo from any static server.
 On Netlify, `/` is the landing page and the chapters sit behind the access gate: see
-[`landing/README.md`](landing/README.md). The only network requests are Google Fonts and the
-pinned animation libraries on public CDNs.
+[`landing/README.md`](landing/README.md). The only network requests are Google Fonts, the
+pinned animation libraries on public CDNs, and the HubSpot tracking code (`js.hs-scripts.com`, on the landing page and every chapter). The tracking code ties each visit to the HubSpot contact who signed up, so the marketing dashboard can show who is reading. It's added in `tools/build/build.rb` and `landing/index.html`.
 
 ## How a chapter is built
 

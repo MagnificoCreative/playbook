@@ -30,6 +30,8 @@ If you change the form in HubSpot, keep the same three fields with the same inte
 
 Clear `portalId` or `formId` to go back to the **preview form**, which looks the same but only validates and sends nothing.
 
+The page and every chapter load the **HubSpot tracking code** (portal 52269566). It sets the `hubspotutk` cookie, which the form already sends with each submission, so HubSpot links the contact to their visits and records each chapter they read afterwards. HubSpot's cookie banner, if you want one, is set in HubSpot under Settings › Privacy & Consent.
+
 ### 2. Route contacts into “Magnifico Business Development”
 
 A form submission creates or updates a **contact**. Contacts don’t sit in pipelines themselves, so add a HubSpot workflow: *Trigger: form submission on this form → Create a lead (or deal) in the “Magnifico Business Development” pipeline, associated with the contact.* Set the lead source to this landing page while you’re there.
